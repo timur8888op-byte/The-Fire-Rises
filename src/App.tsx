@@ -106,7 +106,6 @@ export default function App() {
             <Layer id="country-borders" type="line" paint={{"line-color":"#d6d1bf","line-width":["interpolate",["linear"],["zoom"],0,0.75,2,1.25,4,1.8,6,2.2],"line-opacity":0.95}}/>
             <Layer id="country-names" type="symbol" layout={{"text-field":["get","ADMIN"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,9,2,11,4,13,6,15],"text-max-width":9,"text-allow-overlap":false,"text-ignore-placement":false}} paint={{"text-color":"#f0e8d2","text-halo-color":"#17232b","text-halo-width":1.3,"text-halo-blur":0.4}}/>
           </Source>
-          }
         </Map>
           <div className="map-key"><b>ГЕОПОЛИТИЧЕСКАЯ КАРТА</b><span><i className="key-blue"/> ЗАПАДНЫЙ БЛОК</span><span><i className="key-red"/> КИТАЙ</span><span><i className="key-gold"/> РОССИЯ</span><span>ГРАНИЦЫ ГОСУДАРСТВ</span></div>
           <div className="map-coordinates">ПОЛИТИЧЕСКАЯ КАРТА · 01.01.2020</div>
