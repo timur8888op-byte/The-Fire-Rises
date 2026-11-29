@@ -6,7 +6,7 @@ import {
   Wheat, Zap, FlaskConical, X, Play, Pause, FastForward, Newspaper, Target,
   Crosshair, BriefcaseBusiness, ChartNoAxesCombined, Flag, Home, Menu
 } from 'lucide-react';
-import Map, { Marker, NavigationControl, ScaleControl } from 'react-map-gl/maplibre';
+import Map, { Marker, NavigationControl, ScaleControl, Source, Layer } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 type Country = {
@@ -50,6 +50,7 @@ export default function App() {
   const [activeTab,setActiveTab] = useState('');
   const [toast,setToast] = useState('');
   const [mapMode,setMapMode] = useState('Политическая');
+  const [mapFocus,setMapFocus] = useState(true);
   const [showCountryList,setShowCountryList] = useState(false);
   const country = countries.find(c=>c.id===selected) ?? countries[2];
   const day = Math.floor((date.getTime()-new Date('2020-01-01').getTime())/86400000)+1;
@@ -68,7 +69,7 @@ export default function App() {
   function save(){localStorage.setItem('president-save',JSON.stringify({date:date.toISOString(),selected,countries}));setToast('Сохранение создано');}
   function load(){try{const data=JSON.parse(localStorage.getItem('president-save')||'null');if(!data)throw new Error();setDate(new Date(data.date));setSelected(data.selected);setCountries(data.countries);setToast('Сохранение загружено')}catch{setToast('Сохранение не найдено')}}
   const selectedTab = tabs.find(t=>t.id===activeTab);
-  return <div className="game-shell">
+  return <div className={"game-shell "+(mapFocus?"map-focus":"")}>
     <header className="grand-top">
       <div className="flag-crest"><div className="flag-large">{country.flag}</div><div className="crest">✥</div></div>
       <div className="country-title"><b>{country.name.toUpperCase()}</b><small>ГОСУДАРСТВО · {country.capital.toUpperCase()}</small></div>
@@ -100,9 +101,14 @@ export default function App() {
         <div className="map-toolbar"><div><Globe2/><b>МИРОВАЯ ОБСТАНОВКА</b><span className="live-dot"/> <small>СИМУЛЯЦИЯ АКТИВНА</small></div><div className="map-modes">{['Политическая','Экономика','Военная','Дипломатия'].map(mode=><button key={mode} className={mapMode===mode?'active':''} onClick={()=>{setMapMode(mode);setToast('Режим карты: '+mode)}}>{mode}</button>)}</div></div>
         <div className="world-map"><Map initialViewState={{longitude:20,latitude:24,zoom:1.05}} mapStyle="https://tiles.openfreemap.org/styles/liberty" attributionControl={false} renderWorldCopies={false} minZoom={0.8} maxZoom={7}>
           <NavigationControl position="bottom-right" showCompass={false}/><ScaleControl position="bottom-left"/>
+          <Source id="geopolitical-countries" type="geojson" data="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson">
+            <Layer id="country-territories" type="fill" paint={{"fill-color":["match",["get","ISO_A3"],["USA","GBR","FRA","DEU"],"#426b89",["RUS"],"#b38c4d",["CHN"],"#984d48",["IND","JPN"],"#82704f","#53636b"],"fill-opacity":0.42}}/>
+            <Layer id="country-borders" type="line" paint={{"line-color":"#c4c0a9","line-width":["interpolate",["linear"],["zoom"],0,0.45,3,1.05,6,1.5],"line-opacity":0.88}}/>
+            <Layer id="country-names" type="symbol" layout={{"text-field":["get","ADMIN"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,8,2,10,4,12,6,14],"text-max-width":8,"text-allow-overlap":false,"text-ignore-placement":false}} paint={{"text-color":"#f0e8d2","text-halo-color":"#17232b","text-halo-width":1.3,"text-halo-blur":0.4}}/>
+          </Source>
           {countries.map(c=><Marker key={c.id} longitude={coords[c.id][0]} latitude={coords[c.id][1]} anchor="center"><button className={'map-counter '+(selected===c.id?'selected':'')} onClick={()=>setSelected(c.id)}><span>{c.flag}</span><b>{c.id}</b></button></Marker>)}
         </Map>
-          <div className="map-key"><b>УСЛОВНЫЕ ОБОЗНАЧЕНИЯ</b><span><i className="key-blue"/> НАТО / ПАРТНЁРЫ</span><span><i className="key-red"/> ВОЕННО-ПОЛИТИЧЕСКИЕ БЛОКИ</span><span><i className="key-gold"/> ВЫБРАННОЕ ГОСУДАРСТВО</span></div>
+          <div className="map-key"><b>ГЕОПОЛИТИЧЕСКАЯ КАРТА</b><span><i className="key-blue"/> ЗАПАДНЫЙ БЛОК</span><span><i className="key-red"/> КИТАЙ</span><span><i className="key-gold"/> РОССИЯ</span><span>ГРАНИЦЫ ГОСУДАРСТВ</span></div>
           <div className="map-coordinates">ПОЛИТИЧЕСКАЯ КАРТА · 01.01.2020</div>
         </div>
         <div className="bottom-dock">{tabs.slice(0,5).map(({id,label,icon:Icon})=><button key={id} className={activeTab===id?'active':''} onClick={()=>setActiveTab(activeTab===id?'':id)}><Icon/><span>{label}</span></button>)}</div>
@@ -119,6 +125,7 @@ export default function App() {
       </aside>
     </main>
     {selectedTab&&<div className="modal-shade" onClick={()=>setActiveTab('')}><section className="section-window" onClick={e=>e.stopPropagation()}><header><div><small>ГОСУДАРСТВЕННОЕ УПРАВЛЕНИЕ</small><h2>{selectedTab.label.toUpperCase()}</h2></div><button onClick={()=>setActiveTab('')}><X/></button></header><p>{selectedTab.desc}</p><div className="window-grid"><article><selectedTab.icon/><b>{selectedTab.label}</b><span>Раздел управления государством</span></article><article><Activity/><b>Текущая ситуация</b><span>Показатели и оперативные данные страны</span></article><article><BriefcaseBusiness/><b>Доступные действия</b><span>Решения, задачи и государственные программы</span></article></div><div className="window-footer"><span>СЦЕНАРИЙ: НОВЫЙ МИРОВОЙ ПОРЯДОК</span><button onClick={()=>setActiveTab('')}>ЗАКРЫТЬ</button></div></section></div>}
+    <button className="map-focus-toggle" onClick={()=>setMapFocus(!mapFocus)}>{mapFocus?"РАЗВЕРНУТЬ ИНТЕРФЕЙС":"СВЕРНУТЬ ИНТЕРФЕЙС"}</button>
     <footer className="grand-footer"><span>PRESIDENT: ГОСУДАРСТВО</span><span>СЦЕНАРИЙ · НОВЫЙ МИРОВОЙ ПОРЯДОК</span><span>ДЕНЬ {day} · ALPHA 0.2</span></footer>
     {toast&&<div className="game-toast">{toast}</div>}
   </div>;
