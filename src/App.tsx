@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Map, { NavigationControl, ScaleControl, Source, Layer } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import countriesGeoJSON from './data/countries.json';
 
 type Country = {
   id: string; name: string; flag: string; leader: string; ideology: string;
@@ -101,10 +102,10 @@ export default function App() {
         <div className="map-toolbar"><div><Globe2/><b>МИРОВАЯ ОБСТАНОВКА</b><span className="live-dot"/> <small>СИМУЛЯЦИЯ АКТИВНА</small></div><div className="map-modes">{['Политическая','Экономика','Военная','Дипломатия'].map(mode=><button key={mode} className={mapMode===mode?'active':''} onClick={()=>{setMapMode(mode);setToast('Режим карты: '+mode)}}>{mode}</button>)}</div></div>
         <div className="world-map"><Map onClick={(event)=>{const feature=event.features?.[0];const code=String(feature?.properties?.ADM0_A3??"");if(countries.some(c=>c.id===code)){setSelected(code);setToast("Выбрано государство: "+(countries.find(c=>c.id===code)?.name??code));}}} interactiveLayerIds={["country-territories"]} initialViewState={{longitude:20,latitude:24,zoom:1.05}} mapStyle={{version:8,glyphs:"https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",sources:{},layers:[{id:"map-background",type:"background",paint:{"background-color":"#182832"}}]}} attributionControl={false} renderWorldCopies={false} minZoom={0.8} maxZoom={7}>
           <NavigationControl position="bottom-right" showCompass={false}/><ScaleControl position="bottom-left"/>
-          <Source id="geopolitical-countries" type="geojson" data={`${import.meta.env.BASE_URL}data/countries.geojson`}>
+          <Source id="geopolitical-countries" type="geojson" data={countriesGeoJSON as any}>
             <Layer id="country-territories" type="fill" paint={{"fill-color":["case",["==",["get","ADM0_A3"],selected],"#d7b36a",["match",["get","ADM0_A3"],"USA","#456f91","GBR","#456f91","FRA","#456f91","DEU","#456f91","RUS","#b18b4f","CHN","#a64f49","IND","#85704f","JPN","#85704f","#53636b"]],"fill-opacity":0.82}}/>
             <Layer id="country-borders" type="line" paint={{"line-color":"#d6d1bf","line-width":["interpolate",["linear"],["zoom"],0,0.75,2,1.25,4,1.8,6,2.2],"line-opacity":0.95}}/>
-            <Layer id="country-names" type="symbol" layout={{"text-field":["get","ADMIN"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,9,2,11,4,13,6,15],"text-max-width":9,"text-allow-overlap":false,"text-ignore-placement":false}} paint={{"text-color":"#f0e8d2","text-halo-color":"#17232b","text-halo-width":1.3,"text-halo-blur":0.4}}/>
+            <Layer id="country-names" type="symbol" layout={{"text-field":["get","NAME_RU"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,9,2,11,4,13,6,15],"text-max-width":9,"text-allow-overlap":false,"text-ignore-placement":false}} paint={{"text-color":"#f0e8d2","text-halo-color":"#17232b","text-halo-width":1.3,"text-halo-blur":0.4}}/>
           </Source>
         </Map>
           <div className="map-key"><b>ГЕОПОЛИТИЧЕСКАЯ КАРТА</b><span><i className="key-blue"/> ЗАПАДНЫЙ БЛОК</span><span><i className="key-red"/> КИТАЙ</span><span><i className="key-gold"/> РОССИЯ</span><span>ГРАНИЦЫ ГОСУДАРСТВ</span></div>
