@@ -100,9 +100,25 @@ export default function App() {
       </aside>
       <section className="world-area">
         <div className="map-toolbar"><div><Globe2/><b>МИРОВАЯ ОБСТАНОВКА</b><span className="live-dot"/> <small>СИМУЛЯЦИЯ АКТИВНА</small></div><div className="map-modes">{['Политическая','Экономика','Военная','Дипломатия'].map(mode=><button key={mode} className={mapMode===mode?'active':''} onClick={()=>{setMapMode(mode);setToast('Режим карты: '+mode)}}>{mode}</button>)}</div></div>
-        <div className="world-map"><Map onClick={(event)=>{const feature=event.features?.[0];const code=String(feature?.properties?.ADM0_A3??"");if(countries.some(c=>c.id===code)){setSelected(code);setToast("Выбрано государство: "+(countries.find(c=>c.id===code)?.name??code));}}} interactiveLayerIds={["country-territories"]} initialViewState={{longitude:20,latitude:24,zoom:1.05}} mapStyle={{version:8,glyphs:"https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",sources:{"geopolitical-countries":{type:"geojson",data:countriesGeoJSON as any}},layers:[{id:"map-background",type:"background",paint:{"background-color":"#182832"}},{id:"country-territories",type:"fill",source:"geopolitical-countries",paint:{"fill-color":["case",["==",["get","ADM0_A3"],selected],"#d7b36a",["match",["get","ADM0_A3"],"USA","#456f91","GBR","#456f91","FRA","#456f91","DEU","#456f91","RUS","#b18b4f","CHN","#a64f49","IND","#85704f","JPN","#85704f","#53636b"],"fill-opacity":0.86}},{id:"country-borders",type:"line",source:"geopolitical-countries",paint:{"line-color":"#e7dfc9","line-width":["interpolate",["linear"],["zoom"],0,0.8,2,1.3,4,2,6,2.5],"line-opacity":1}},{id:"country-names",type:"symbol",source:"geopolitical-countries",layout:{"text-field":["get","NAME_RU"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,9,2,11,4,13,6,15],"text-max-width":9,"text-allow-overlap":false,"text-ignore-placement":false},paint:{"text-color":"#f5edda","text-halo-color":"#17232b","text-halo-width":1.5,"text-halo-blur":0.4}}]}} interactive={true} attributionControl={false} renderWorldCopies={false} minZoom={0.8} maxZoom={7}>
-          <NavigationControl position="bottom-right" showCompass={false}/><ScaleControl position="bottom-left"/>
-        </Map>
+        <div className="world-map">
+          <Map
+            onClick={(event)=>{const feature=event.features?.[0];const code=String(feature?.properties?.ADM0_A3??"");if(countries.some(c=>c.id===code)){setSelected(code);setToast("Выбрано государство: "+(countries.find(c=>c.id===code)?.name??code));}}}
+            interactiveLayerIds={["country-territories"]}
+            initialViewState={{longitude:20,latitude:24,zoom:1.05}}
+            mapStyle={{version:8,sources:{},layers:[{id:"map-background",type:"background",paint:{"background-color":"#182832"}}]}}
+            attributionControl={false}
+            renderWorldCopies={false}
+            minZoom={0.8}
+            maxZoom={7}
+          >
+            <NavigationControl position="bottom-right" showCompass={false}/>
+            <ScaleControl position="bottom-left"/>
+            <Source id="geopolitical-countries" type="geojson" data={countriesGeoJSON as any}>
+              <Layer id="country-territories" type="fill" paint={{"fill-color":["case",["==",["get","ADM0_A3"],selected],"#d7b36a",["match",["get","ADM0_A3"],"RUS","#b18b4f","CHN","#a94c45","USA","#456f91","GBR","#456f91","FRA","#456f91","DEU","#456f91","#53636b"]],"fill-opacity":0.86}}/>
+              <Layer id="country-borders" type="line" paint={{"line-color":"#e7dfc9","line-width":["interpolate",["linear"],["zoom"],0,0.8,2,1.3,4,2,6,2.5],"line-opacity":1}}/>
+              <Layer id="country-names" type="symbol" layout={{"text-field":["get","NAME_RU"],"text-font":["Open Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],0,9,2,11,4,13,6,15],"text-max-width":9,"text-allow-overlap":false,"text-ignore-placement":false}} paint={{"text-color":"#f5edda","text-halo-color":"#17232b","text-halo-width":1.5,"text-halo-blur":0.4}}/>
+            </Source>
+          </Map>
           <div className="map-key"><b>ГЕОПОЛИТИЧЕСКАЯ КАРТА</b><span><i className="key-blue"/> ЗАПАДНЫЙ БЛОК</span><span><i className="key-red"/> КИТАЙ</span><span><i className="key-gold"/> РОССИЯ</span><span>ГРАНИЦЫ ГОСУДАРСТВ</span></div>
           <div className="map-coordinates">ПОЛИТИЧЕСКАЯ КАРТА · 01.01.2020</div>
         </div>
