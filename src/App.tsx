@@ -98,7 +98,7 @@ export default function App() {
       </aside>
       <section className="world-area">
         <div className="map-toolbar"><div><Globe2/><b>МИРОВАЯ ОБСТАНОВКА</b><span className="live-dot"/> <small>СИМУЛЯЦИЯ АКТИВНА</small></div><div className="map-modes">{['Политическая','Экономика','Военная','Дипломатия'].map(mode=><button key={mode} className={mapMode===mode?'active':''} onClick={()=>{setMapMode(mode);setToast('Режим карты: '+mode)}}>{mode}</button>)}</div></div>
-        <div className="world-map"><Map initialViewState={{longitude:35,latitude:25,zoom:1.12}} mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" attributionControl={false} renderWorldCopies={false} minZoom={0.8} maxZoom={7}>
+        <div className="world-map"><Map initialViewState={{longitude:35,latitude:25,zoom:1.12}} mapStyle={{version:8,sources:{'world-raster':{type:'raster',tiles:['https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap © CARTO'}},layers:[{id:'world-raster',type:'raster',source:'world-raster',paint:{'raster-saturation':-0.18,'raster-contrast':0.12,'raster-brightness-min':0.08,'raster-brightness-max':0.82}}]}} attributionControl={false} renderWorldCopies={false} minZoom={0.8} maxZoom={7}>
           <NavigationControl position="bottom-right" showCompass={false}/><ScaleControl position="bottom-left"/>
           {countries.map(c=><Marker key={c.id} longitude={coords[c.id][0]} latitude={coords[c.id][1]} anchor="center"><button className={'map-counter '+(selected===c.id?'selected':'')} onClick={()=>setSelected(c.id)}><span>{c.flag}</span><b>{c.id}</b></button></Marker>)}
         </Map>
